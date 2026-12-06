@@ -158,3 +158,4 @@ function sugRua(){const box=$("#sugRua"),raw=$("#end").value,v=rua0(raw);sugL=[]
 $("#end").addEventListener("input",e=>{const t=e.target,a=t.selectionStart,b=t.selectionEnd,u=t.value.toUpperCase();if(u!==t.value){t.value=u;try{t.setSelectionRange(a,b)}catch(x){}}sugRua()});$("#end").value=$("#end").value.toUpperCase();
 $("#sugRua").addEventListener("click",e=>{const b=e.target.closest("button[data-rua]");if(!b)return;$("#end").value=sugL[+b.dataset.rua].toUpperCase()+", ";$("#sugRua").innerHTML="";$("#end").focus()});
 renderDishes();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
+{const cur=$("#bairro").value;$("#bairro").innerHTML=[...BAIRROS].sort((a,b)=>a[0].localeCompare(b[0],"pt")).map(b=>`<option value="${b[0]}">${b[0].toUpperCase()}</option>`).join("");$("#bairro").value=cur;}
