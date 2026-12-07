@@ -66,13 +66,16 @@ function renderBeb(){
     else{g="";h+=row(i,a,0,b[1])}});
   $("#bebidas").innerHTML=h;$("#outrosBox").classList.toggle("hide",!OUTROS.length);renderOutros()}
 function renderDishes(){
-  $("#pratos").innerHTML=dishes.map((x,i)=>`<div class="dish"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><strong>${esc(x[0])}</strong><div class="d">${esc(descTxt(x))}</div></div>${FOTOS[x[0]]?`<img src="${FOTOS[x[0]]}" alt="${esc(x[0])}" style="width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none">`:""}</div>`+(x[4]?`<div class="mut" style="margin:4px 0"><b>Esgotado hoje</b></div>`:["Mini","Normal"].map((s,k)=>`<div class="sz"><span>${s} · ${brl(x[2+k])}</span><span class="st">
+  $("#pratos").innerHTML=dishes.map((x,i)=>`<div class="dish"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><strong>${esc(x[0])}</strong><div class="d">${esc(descTxt(x))}</div></div>${FOTOS[x[0]]?`<img class="foto" src="${FOTOS[x[0]]}" alt="${esc(x[0])}" style="cursor:zoom-in;width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none">`:""}</div>`+(x[4]?`<div class="mut" style="margin:4px 0"><b>Esgotado hoje</b></div>`:["Mini","Normal"].map((s,k)=>`<div class="sz"><span>${s} · ${brl(x[2+k])}</span><span class="st">
     <button type="button" data-i="${i}" data-s="${s}" data-d="-1" aria-label="Diminuir ${s} de ${esc(x[0])}">−</button>
     <span id="q${i}${s}">${q[i][s]}</span>
     <button type="button" class="plus" data-i="${i}" data-s="${s}" data-d="1" aria-label="Aumentar ${s} de ${esc(x[0])}">+</button></span></div>`).join("")+["Mini","Normal"].map(s=>`<div id="u${i}${s}"></div>`).join(""))+`</div>`).join("")}
 function items(){
   const L=[];dishes.forEach((x,i)=>["Mini","Normal"].forEach((s,k)=>{if(q[i][s])L.push({n:x[0],d:i,s,q:q[i][s],p:x[2+k]})}));return L}
-const sub=()=>items().reduce((a,i)=>a+i.p*i.q,0)+bebs().reduce((a,b)=>a+b.p*b.q,0);
+const EXTRA_P=7,qe=dishes.map(()=>0);
+function renderExtras(){document.querySelectorAll("#pratos .dish").forEach((el,i)=>{if(!dishes[i]||dishes[i][4]||el.querySelector(".xt"))return;el.insertAdjacentHTML("beforeend",`<div class="sz xt"><span>Carne extra<br><span class="mut">${brl(EXTRA_P)}</span></span><span class="st"><button type="button" data-e="${i}" data-d="-1" aria-label="Diminuir carne extra de ${esc(dishes[i][0])}">−</button><span id="e${i}">${qe[i]}</span><button type="button" class="plus" data-e="${i}" data-d="1" aria-label="Aumentar carne extra de ${esc(dishes[i][0])}">+</button></span></div>`)})}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-e]");if(!b)return;const i=+b.dataset.e;qe[i]=Math.max(0,Math.min(30,qe[i]+(+b.dataset.d)));$("#e"+i).textContent=qe[i];calc()});
+const sub=()=>items().reduce((a,i)=>a+i.p*i.q,0)+qe.reduce((s,n)=>s+n*EXTRA_P,0)+bebs().reduce((a,b)=>a+b.p*b.q,0);
 const soBeb=()=>!items().length&&bebs().length>0;
 const okSB=()=>BAIRROS_SO_BEB.includes($("#bairro").value);
 const entFee=()=>{if(val("tipo")!=="entrega")return 0;if(soBeb())return TAXA_SO_BEB;const b=BAIRROS.find(x=>x[0]===$("#bairro").value);return b&&(late()||b[2])?b[1]:0};
@@ -88,7 +91,7 @@ function calc(){
   $("#boxPix").classList.toggle("hide",val("pay")!=="Pix");
   $("#boxTroco").classList.toggle("hide",val("pay")!=="Dinheiro");
   $("#boxCartao").classList.toggle("hide",!val("pay").startsWith("Cartão"));
-  $("#resumo").innerHTML=(L.length||bebs().length)?L.map(i=>`<div class="line"><span>${i.q}x ${esc(i.n)} (${i.s})${rmInfo(i.d,i.s)}</span><span>${brl(i.p*i.q)}</span></div>`).join("")+bebs().map(b=>`<div class="line"><span>${b.q}x ${esc(b.n)}</span><span>${brl(b.p*b.q)}</span></div>`).join(""):"Nenhum item escolhido ainda.";
+  $("#resumo").innerHTML=(L.length||bebs().length)?L.map(i=>`<div class="line"><span>${i.q}x ${esc(i.n)} (${i.s})${rmInfo(i.d,i.s)}</span><span>${brl(i.p*i.q)}</span></div>`).join("")+dishes.map((x,k)=>qe[k]?`<div class="line"><span>${qe[k]}x Carne extra (${esc(x[0])})</span><span>${brl(qe[k]*EXTRA_P)}</span></div>`:"").join("")+bebs().map(b=>`<div class="line"><span>${b.q}x ${esc(b.n)}</span><span>${brl(b.p*b.q)}</span></div>`).join(""):"Nenhum item escolhido ainda.";
   $("#total").textContent=brl(total());pixUpd();
   const ef=entFee(),cf=cardFee(),bn=esc($("#bairro").value.toUpperCase()),pg=parseFloat($("#troco").value)||0;
   let n=ent&&soBeb()?(okSB()?`Taxa de entrega (só bebidas e outros itens): ${brl(ef)}`:`Só entregamos bebidas e outros itens em Nova Primavera e Parque do Contorno. Para ${bn}, inclua um marmitex ou escolha Retirar aqui.`):ent?(ef?`Taxa de entrega (${bn}): ${brl(ef)}`:(late()?`Sem taxa de entrega em ${bn}.`:"Entrega grátis (pedido até as 12h).")):"Retirada no local, sem taxa.";
@@ -106,6 +109,7 @@ function msg(){
   t+="Cliente: "+$("#nome").value.trim().toUpperCase()+"\n\n";
   t+=dishes.map((x,i)=>["Mini","Normal"].map(s=>{const g={};for(let u=0;u<q[i][s];u++){const k=unitCh(i,s,u)+"\u0001"+unitRm(i,s,u);g[k]=(g[k]||0)+1}
     return Object.entries(g).map(([k,c])=>{const[ch,rm]=k.split("\u0001");return `${c}x ${x[0]} (${s}) – ${brl(c*(s==="Mini"?x[2]:x[3]))}`+(ch?`\n   ↳ ${ch}`:"")+(rm?`\n   ↳ Sem: ${rm}`:"")}).join("\n")}).filter(Boolean).join("\n")).filter(Boolean).join("\n");
+  if(qe.some(n=>n))t+="\n\n*Adicionais*\n"+dishes.map((x,k)=>qe[k]?`${qe[k]}x Carne extra (${x[0]}) – ${brl(qe[k]*EXTRA_P)}`:"").filter(Boolean).join("\n");
   if(bebs().length)t+="\n\n*Bebidas e outros itens*\n"+bebs().map(b=>`${b.q}x ${b.n} – ${brl(b.p*b.q)}`).join("\n");
   t+=ent?`\n\nEntrega: ${$("#end").value.trim().toUpperCase()} – ${$("#bairro").value.toUpperCase()}\n`+(entFee()?"Taxa de entrega: "+brl(entFee())+((late()&&!soBeb()&&!(BAIRROS.find(x=>x[0]===$("#bairro").value)||[])[2])?" (pedido após as 12h)":""):(late()?"Sem taxa de entrega":"Entrega grátis ✅ (pedido às "+hhmm()+")")):"\n\nRetirada no local";
   t+="\n*Pagamento: "+pay+"*";
@@ -120,6 +124,7 @@ function send(){
   const err=$("#err");err.textContent="";
   if(!items().length&&!bebs().length){err.textContent="Escolha pelo menos um prato ou bebida.";return}
   if(chFalta()){err.textContent="Escolha as opções de cada marmitex (por exemplo, tutu ou feijão).";return}
+  if(qe.some(n=>n)&&!items().length){err.textContent="A carne extra acompanha o marmitex: escolha também um marmitex.";return}
   if(!$("#nome").value.trim()){err.textContent="Informe seu nome.";$("#nome").focus();return}
   if(val("tipo")==="entrega"&&!$("#end").value.trim()){err.textContent="Informe o endereço para a entrega.";$("#end").focus();return}
   if(val("tipo")==="entrega"&&soBeb()&&!okSB()){err.textContent="Só entregamos bebidas e outros itens em Nova Primavera e Parque do Contorno. Inclua um marmitex ou escolha Retirar aqui.";return}
@@ -167,4 +172,6 @@ function sugRua(){const box=$("#sugRua"),raw=$("#end").value,v=rua0(raw);sugL=[]
   box.innerHTML=sugL.map((r,i)=>`<button type="button" class="btn alt" data-rua="${i}" style="margin:4px 0;text-align:left">${esc(r.toUpperCase())}</button>`).join("")}
 $("#end").addEventListener("input",e=>{const t=e.target,a=t.selectionStart,b=t.selectionEnd,u=t.value.toUpperCase();if(u!==t.value){t.value=u;try{t.setSelectionRange(a,b)}catch(x){}}sugRua()});$("#end").value=$("#end").value.toUpperCase();
 $("#sugRua").addEventListener("click",e=>{const b=e.target.closest("button[data-rua]");if(!b)return;$("#end").value=sugL[+b.dataset.rua].toUpperCase()+", ";$("#sugRua").innerHTML="";$("#end").focus()});
-renderDishes();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
+renderDishes();renderExtras();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
+
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("foto"))return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";var i=document.createElement("img");i.src=t.getAttribute("src");i.style.cssText="width:min(92vw,460px);height:auto;border-radius:12px";var n=document.createElement("div");n.textContent=t.alt||"";n.style.cssText="color:#fff;margin-top:10px;font:600 15px sans-serif;text-align:center";var c=document.createElement("div");c.textContent="Toque para fechar";c.style.cssText="color:#ccc;margin-top:4px;font:13px sans-serif";o.append(i,n,c);o.onclick=function(){o.remove()};document.body.appendChild(o)});
