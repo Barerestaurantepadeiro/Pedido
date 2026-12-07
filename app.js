@@ -159,3 +159,5 @@ $("#end").addEventListener("input",e=>{const t=e.target,a=t.selectionStart,b=t.s
 $("#sugRua").addEventListener("click",e=>{const b=e.target.closest("button[data-rua]");if(!b)return;$("#end").value=sugL[+b.dataset.rua].toUpperCase()+", ";$("#sugRua").innerHTML="";$("#end").focus()});
 renderDishes();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
 {const cur=$("#bairro").value;$("#bairro").innerHTML=[...BAIRROS].sort((a,b)=>a[0].localeCompare(b[0],"pt")).map(b=>`<option value="${b[0]}">${b[0].toUpperCase()}</option>`).join("");$("#bairro").value=cur;}
+
+BAIRROS.push(["Volta Grande",6],["Volta Grande II",6],["Volta Grande III",6],["Volta Grande IV",6],["Ilha Parque",6],["Parque das Ilhas",6],["Jardim das Américas",6]);{const cur=$("#bairro").value;$("#bairro").innerHTML=[...BAIRROS].sort((a,b)=>a[0].localeCompare(b[0],"pt")).map(b=>`<option value="${b[0]}">${b[0].toUpperCase()}</option>`).join("");$("#bairro").value=cur;}
