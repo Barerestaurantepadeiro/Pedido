@@ -6,7 +6,7 @@ const TAXA_CARTAO=1;
 const TAXA_SO_BEB=4,BAIRROS_SO_BEB=["Nova Primavera","Parque do Contorno"];
 const TAXA_CARTAO_CIG=1;
 const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-const FOTOS={"Frango com quiabo":"frango-quiabo.jpg","Feijoada completa":"feijoada.jpg","Frango assado":"frango-assado.jpg","Costelinha de porco":"costelinha.jpg","Estrogonofe de frango":"estrogonofe.jpg","Bife acebolado":"bife-acebolado.jpg","Bife de pernil":"bife-pernil.jpg","Carne de boi cozida":"carne-cozida.jpg","Copa-Lombo assado":"lombo-assado.jpg","Filé de frango empanado":"file-empanado.jpg","Carré":"carre.jpg"};
+const FOTOS={"Frango com quiabo":"frango-quiabo.jpg","Feijoada completa":"feijoada.jpg","Frango assado":"frango-assado.jpg","Costelinha de porco":"costelinha.jpg","Estrogonofe de frango":"estrogonofe.jpg","Bife acebolado":"bife-acebolado.jpg","Bife de pernil":"bife-pernil.jpg","Carne de boi cozida":"carne-cozida.jpg","Copa-Lombo assado":"lombo-assado.jpg","Filé de frango grelhado":"file-grelhado.jpg","Carré":"carre.jpg"};
 const D=DATA.pratos;
 const cmpN=(a,b)=>String(a[0]).localeCompare(String(b[0]),"pt",{sensitivity:"base"});
 DATA.outros.sort(cmpN);
