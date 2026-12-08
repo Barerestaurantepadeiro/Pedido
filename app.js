@@ -35,18 +35,18 @@ const ru=dishes.map(()=>({Mini:[],Normal:[]}));
 const unitRm=(i,s,u)=>{const r=ru[i][s][u]||{c:[],o:""};const a=[...r.c];if(r.o.trim())a.push(r.o.trim());return a.join(", ")};
 const unitCh=(i,s,u)=>{const r=ru[i][s][u]||{e:{}};return choices(dishes[i]).map((_,k)=>(r.e&&r.e[k])||"").filter(Boolean).join(", ")};
 const chFalta=()=>{for(let i=0;i<dishes.length;i++)for(const s of["Mini","Normal"])for(let u=0;u<q[i][s];u++){const r=ru[i][s][u]||{e:{}};if(choices(dishes[i]).some((_,k)=>!(r.e&&r.e[k])))return true}return false};
-const rmInfo=(d,s)=>{let h="";for(let u=0;u<q[d][s];u++){const c=unitCh(d,s,u),k=unitRm(d,s,u),z=[c,k?"sem "+k:""].filter(Boolean).join("; ");if(z)h+=`<br><small class="mut">Marmitex ${u+1}: ${esc(z)}</small>`}return h};
+const rmInfo=(d,s)=>{let h="";for(let u=0;u<q[d][s];u++){const c=unitCh(d,s,u),k=unitRm(d,s,u),z=[c,k?"sem "+k:"",(ru[d][s][u]||{}).x?"+ carne extra":""].filter(Boolean).join("; ");if(z)h+=`<br><small class="mut">Marmitex ${u+1}: ${esc(z)}</small>`}return h};
 function renderUnits(i,s){
   const n=q[i][s],x=dishes[i],ch=choices(x);ru[i][s].length=n;
   for(let u=0;u<n;u++)if(!ru[i][s][u])ru[i][s][u]={c:[],o:"",e:{}};
   $("#u"+i+s).innerHTML=Array.from({length:n},(_,u)=>{const r=ru[i][s][u];
     const sel=ch.map((p,k)=>{const op=p.split(/\s+ou\s+/i).map(cap);return `<label>${esc(cap(p))}?</label><div class="opt" role="radiogroup" aria-label="${esc(cap(p))}">${[...op,"Sem "+op.map(o=>o.toLowerCase()).join(" nem ")].map((o,z)=>`<label style="min-width:46%"><input type="radio" name="e${i}${s}${u}${k}" value="${esc(o)}" data-ui="${i}" data-us="${s}" data-uu="${u}" data-ek="${k}"${r.e[k]===o?" checked":""}> ${z===op.length?"Nenhum dos dois":esc(o)}</label>`).join("")}</div>`}).join("");
-    const det=`<details class="rm"><summary>${ch.length?"Retirar algum item?":"Marmitex "+(u+1)+" ("+s+"): retirar algum item?"}</summary><div class="rmi">`+parts(x).filter(p=>!/\sou\s/i.test(p)).map(p=>{const v=p.toLowerCase();return `<label class="ck"><input type="checkbox" data-ui="${i}" data-us="${s}" data-uu="${u}" value="${esc(v)}"${r.c.includes(v)?" checked":""}> Sem ${esc(v)}</label>`}).join("")+`<input type="text" data-ui="${i}" data-us="${s}" data-uu="${u}" data-o="1" value="${esc(r.o)}" placeholder="Outro item a retirar (opcional)" aria-label="Outro item a retirar do marmitex ${u+1}"></div></details>`;
+    const det=`<details class="rm"><summary>${ch.length?"Retirar ou acrescentar algum item?":"Marmitex "+(u+1)+" ("+s+"): retirar ou acrescentar algum item?"}</summary><div class="rmi">`+parts(x).filter(p=>!/\sou\s/i.test(p)).map(p=>{const v=p.toLowerCase();return `<label class="ck"><input type="checkbox" data-ui="${i}" data-us="${s}" data-uu="${u}" value="${esc(v)}"${r.c.includes(v)?" checked":""}> Sem ${esc(v)}</label>`}).join("")+`<label class="ck"><input type="checkbox" data-ui="${i}" data-us="${s}" data-uu="${u}" data-x="1"${r.x?" checked":""}> <b>Incluir carne extra (+ ${brl(EXTRA_P)})</b></label><input type="text" data-ui="${i}" data-us="${s}" data-uu="${u}" data-o="1" value="${esc(r.o)}" placeholder="Outro item a retirar (opcional)" aria-label="Outro item a retirar do marmitex ${u+1}"></div></details>`;
     return ch.length?`<div class="gh"><strong>Marmitex ${u+1} (${s})</strong></div>${sel}${det}`:det}).join("")}
 $("#pratos").addEventListener("input",e=>{const t=e.target;if(t.dataset.ui===undefined)return;
   const r=ru[+t.dataset.ui][t.dataset.us][+t.dataset.uu];if(!r)return;
   if(t.dataset.ek!==undefined){r.e=r.e||{};r.e[t.dataset.ek]=t.value}
-  else if(t.dataset.o)r.o=t.value;else r.c=t.checked?[...r.c,t.value]:r.c.filter(v=>v!==t.value)});
+  else if(t.dataset.x)r.x=t.checked;else if(t.dataset.o)r.o=t.value;else r.c=t.checked?[...r.c,t.value]:r.c.filter(v=>v!==t.value)});
 const OUTROS=DATA.outros;
 const BEB=[...DATA.beb,...OUTROS.map(o=>[o[0],o[1],1])];
 const qb=BEB.map(()=>0);
@@ -72,10 +72,11 @@ function renderDishes(){
     <button type="button" class="plus" data-i="${i}" data-s="${s}" data-d="1" aria-label="Aumentar ${s} de ${esc(x[0])}">+</button></span></div>`).join("")+["Mini","Normal"].map(s=>`<div id="u${i}${s}"></div>`).join(""))+`</div>`).join("")}
 function items(){
   const L=[];dishes.forEach((x,i)=>["Mini","Normal"].forEach((s,k)=>{if(q[i][s])L.push({n:x[0],d:i,s,q:q[i][s],p:x[2+k]})}));return L}
-const EXTRA_P=7,qe=dishes.map(()=>0);
-function renderExtras(){document.querySelectorAll("#pratos .dish").forEach((el,i)=>{if(!dishes[i]||dishes[i][4]||el.querySelector(".xt"))return;el.insertAdjacentHTML("beforeend",`<div class="sz xt"><span>Carne extra<br><span class="mut">${brl(EXTRA_P)}</span></span><span class="st"><button type="button" data-e="${i}" data-d="-1" aria-label="Diminuir carne extra de ${esc(dishes[i][0])}">−</button><span id="e${i}">${qe[i]}</span><button type="button" class="plus" data-e="${i}" data-d="1" aria-label="Aumentar carne extra de ${esc(dishes[i][0])}">+</button></span></div>`)})}
-document.addEventListener("click",e=>{const b=e.target.closest("button[data-e]");if(!b)return;const i=+b.dataset.e;qe[i]=Math.max(0,Math.min(30,qe[i]+(+b.dataset.d)));$("#e"+i).textContent=qe[i];calc()});
-const sub=()=>items().reduce((a,i)=>a+i.p*i.q,0)+qe.reduce((s,n)=>s+n*EXTRA_P,0)+bebs().reduce((a,b)=>a+b.p*b.q,0);
+const EXTRA_P=7;
+const nX=(i,s)=>{let n=0;for(let u=0;u<q[i][s];u++)if((ru[i][s][u]||{}).x)n++;return n};
+const nXd=i=>nX(i,"Mini")+nX(i,"Normal");
+const xTot=()=>dishes.reduce((t,_,i)=>t+nXd(i),0)*EXTRA_P;
+const sub=()=>items().reduce((a,i)=>a+i.p*i.q,0)+xTot()+bebs().reduce((a,b)=>a+b.p*b.q,0);
 const soBeb=()=>!items().length&&bebs().length>0;
 const okSB=()=>BAIRROS_SO_BEB.includes($("#bairro").value);
 const entFee=()=>{if(val("tipo")!=="entrega")return 0;if(soBeb())return TAXA_SO_BEB;const b=BAIRROS.find(x=>x[0]===$("#bairro").value);return b&&(late()||b[2])?b[1]:0};
@@ -91,7 +92,7 @@ function calc(){
   $("#boxPix").classList.toggle("hide",val("pay")!=="Pix");
   $("#boxTroco").classList.toggle("hide",val("pay")!=="Dinheiro");
   $("#boxCartao").classList.toggle("hide",!val("pay").startsWith("Cartão"));
-  $("#resumo").innerHTML=(L.length||bebs().length)?L.map(i=>`<div class="line"><span>${i.q}x ${esc(i.n)} (${i.s})${rmInfo(i.d,i.s)}</span><span>${brl(i.p*i.q)}</span></div>`).join("")+dishes.map((x,k)=>qe[k]?`<div class="line"><span>${qe[k]}x Carne extra (${esc(x[0])})</span><span>${brl(qe[k]*EXTRA_P)}</span></div>`:"").join("")+bebs().map(b=>`<div class="line"><span>${b.q}x ${esc(b.n)}</span><span>${brl(b.p*b.q)}</span></div>`).join(""):"Nenhum item escolhido ainda.";
+  $("#resumo").innerHTML=(L.length||bebs().length)?L.map(i=>`<div class="line"><span>${i.q}x ${esc(i.n)} (${i.s})${rmInfo(i.d,i.s)}</span><span>${brl(i.p*i.q)}</span></div>`).join("")+dishes.map((x,k)=>nXd(k)?`<div class="line"><span>${nXd(k)}x Carne extra (${esc(x[0])})</span><span>${brl(nXd(k)*EXTRA_P)}</span></div>`:"").join("")+bebs().map(b=>`<div class="line"><span>${b.q}x ${esc(b.n)}</span><span>${brl(b.p*b.q)}</span></div>`).join(""):"Nenhum item escolhido ainda.";
   $("#total").textContent=brl(total());pixUpd();
   const ef=entFee(),cf=cardFee(),bn=esc($("#bairro").value.toUpperCase()),pg=parseFloat($("#troco").value)||0;
   let n=ent&&soBeb()?(okSB()?`Taxa de entrega (só bebidas e outros itens): ${brl(ef)}`:`Só entregamos bebidas e outros itens em Nova Primavera e Parque do Contorno. Para ${bn}, inclua um marmitex ou escolha Retirar aqui.`):ent?(ef?`Taxa de entrega (${bn}): ${brl(ef)}`:(late()?`Sem taxa de entrega em ${bn}.`:"Entrega grátis (pedido até as 12h).")):"Retirada no local, sem taxa.";
@@ -107,9 +108,8 @@ function msg(){
   const ent=val("tipo")==="entrega",pay=val("pay"),L=items();
   let t="🍽️ *Novo pedido – Bar e Restaurante do Padeiro*\n";
   t+="Cliente: "+$("#nome").value.trim().toUpperCase()+"\n\n";
-  t+=dishes.map((x,i)=>["Mini","Normal"].map(s=>{const g={};for(let u=0;u<q[i][s];u++){const k=unitCh(i,s,u)+"\u0001"+unitRm(i,s,u);g[k]=(g[k]||0)+1}
-    return Object.entries(g).map(([k,c])=>{const[ch,rm]=k.split("\u0001");return `${c}x ${x[0]} (${s}) – ${brl(c*(s==="Mini"?x[2]:x[3]))}`+(ch?`\n   ↳ ${ch}`:"")+(rm?`\n   ↳ Sem: ${rm}`:"")}).join("\n")}).filter(Boolean).join("\n")).filter(Boolean).join("\n");
-  if(qe.some(n=>n))t+="\n\n*Adicionais*\n"+dishes.map((x,k)=>qe[k]?`${qe[k]}x Carne extra (${x[0]}) – ${brl(qe[k]*EXTRA_P)}`:"").filter(Boolean).join("\n");
+  t+=dishes.map((x,i)=>["Mini","Normal"].map(s=>{const g={};for(let u=0;u<q[i][s];u++){const k=unitCh(i,s,u)+"\u0001"+unitRm(i,s,u)+"\u0001"+((ru[i][s][u]||{}).x?"1":"");g[k]=(g[k]||0)+1}
+    return Object.entries(g).map(([k,c])=>{const[ch,rm,xx]=k.split("\u0001");return `${c}x ${x[0]} (${s}) – ${brl(c*((s==="Mini"?x[2]:x[3])+(xx?EXTRA_P:0)))}`+(ch?`\n   ↳ ${ch}`:"")+(rm?`\n   ↳ Sem: ${rm}`:"")+(xx?`\n   ↳ + Carne extra (+${brl(EXTRA_P)} cada)`:"")}).join("\n")}).filter(Boolean).join("\n")).filter(Boolean).join("\n");
   if(bebs().length)t+="\n\n*Bebidas e outros itens*\n"+bebs().map(b=>`${b.q}x ${b.n} – ${brl(b.p*b.q)}`).join("\n");
   t+=ent?`\n\nEntrega: ${$("#end").value.trim().toUpperCase()} – ${$("#bairro").value.toUpperCase()}\n`+(entFee()?"Taxa de entrega: "+brl(entFee())+((late()&&!soBeb()&&!(BAIRROS.find(x=>x[0]===$("#bairro").value)||[])[2])?" (pedido após as 12h)":""):(late()?"Sem taxa de entrega":"Entrega grátis ✅ (pedido às "+hhmm()+")")):"\n\nRetirada no local";
   t+="\n*Pagamento: "+pay+"*";
@@ -124,7 +124,6 @@ function send(){
   const err=$("#err");err.textContent="";
   if(!items().length&&!bebs().length){err.textContent="Escolha pelo menos um prato ou bebida.";return}
   if(chFalta()){err.textContent="Escolha as opções de cada marmitex (por exemplo, tutu ou feijão).";return}
-  if(qe.some(n=>n)&&!items().length){err.textContent="A carne extra acompanha o marmitex: escolha também um marmitex.";return}
   if(!$("#nome").value.trim()){err.textContent="Informe seu nome.";$("#nome").focus();return}
   if(val("tipo")==="entrega"&&!$("#end").value.trim()){err.textContent="Informe o endereço para a entrega.";$("#end").focus();return}
   if(val("tipo")==="entrega"&&soBeb()&&!okSB()){err.textContent="Só entregamos bebidas e outros itens em Nova Primavera e Parque do Contorno. Inclua um marmitex ou escolha Retirar aqui.";return}
@@ -172,6 +171,6 @@ function sugRua(){const box=$("#sugRua"),raw=$("#end").value,v=rua0(raw);sugL=[]
   box.innerHTML=sugL.map((r,i)=>`<button type="button" class="btn alt" data-rua="${i}" style="margin:4px 0;text-align:left">${esc(r.toUpperCase())}</button>`).join("")}
 $("#end").addEventListener("input",e=>{const t=e.target,a=t.selectionStart,b=t.selectionEnd,u=t.value.toUpperCase();if(u!==t.value){t.value=u;try{t.setSelectionRange(a,b)}catch(x){}}sugRua()});$("#end").value=$("#end").value.toUpperCase();
 $("#sugRua").addEventListener("click",e=>{const b=e.target.closest("button[data-rua]");if(!b)return;$("#end").value=sugL[+b.dataset.rua].toUpperCase()+", ";$("#sugRua").innerHTML="";$("#end").focus()});
-renderDishes();renderExtras();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
+renderDishes();renderBeb();$("#busca").addEventListener("input",renderOutros);$("#pratos").addEventListener("input",calc);$("#troco").addEventListener("input",calc);calc();
 
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("foto"))return;var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";var i=document.createElement("img");i.src=t.getAttribute("src");i.style.cssText="width:min(92vw,460px);height:auto;border-radius:12px";var n=document.createElement("div");n.textContent=t.alt||"";n.style.cssText="color:#fff;margin-top:10px;font:600 15px sans-serif;text-align:center";var c=document.createElement("div");c.textContent="Toque para fechar";c.style.cssText="color:#ccc;margin-top:4px;font:13px sans-serif";o.append(i,n,c);o.onclick=function(){o.remove()};document.body.appendChild(o)});
