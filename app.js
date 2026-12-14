@@ -6,8 +6,11 @@ const TAXA_CARTAO=1;
 const TAXA_SO_BEB=4,BAIRROS_SO_BEB=["Nova Primavera","Parque do Contorno"];
 const TAXA_CARTAO_CIG=1;
 const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-const FOTOS={"Frango com quiabo":"frango-quiabo.jpg","Feijoada completa":"feijoada.jpg","Frango assado":"frango-assado.jpg","Costelinha de porco":"costelinha.jpg","Estrogonofe de frango":"estrogonofe.jpg","Bife acebolado":"bife-acebolado.jpg","Bife de pernil":"bife-pernil.jpg","Carne de boi cozida":"carne-cozida.jpg","Copa-Lombo assado":"lombo-assado.jpg","Filé de frango grelhado":"file-grelhado.jpg","Carré":"carre.jpg"};
+const FOTOS={"Frango com quiabo":"frango-quiabo.jpg","Feijoada completa":"feijoada.jpg","Frango assado":"frango-assado.jpg","Costelinha de porco":"costelinha.jpg","Estrogonofe de frango":"estrogonofe.jpg","Bife acebolado":"bife-acebolado.jpg","Bife de pernil":"bife-pernil.jpg","Carne de boi cozida":"carne-cozida.jpg","Copa-Lombo assado":"lombo-assado.jpg","Filé de frango grelhado":"file-grelhado.jpg","Carré":"carre2.jpg","Lombo assado":"lombo-assado.jpg","Lagarto assado":"lagarto-assado.jpg"};
 const D=DATA.pratos;
+/* Rodízio do domingo (3 semanas): 06/12/2026 = Lagarto, depois Lombo, depois Copa-Lombo, e repete */
+const ROD_DOM=["Lagarto assado","Lombo assado","Copa-Lombo assado"];
+{const h=new Date(),a=Date.UTC(h.getFullYear(),h.getMonth(),h.getDate()),b=Date.UTC(2026,11,6),w=Math.floor(Math.round((a-b)/864e5)/7);if(D[0]&&D[0][0])D[0][0][0]=ROD_DOM[((w%3)+3)%3]}
 const cmpN=(a,b)=>String(a[0]).localeCompare(String(b[0]),"pt",{sensitivity:"base"});
 DATA.outros.sort(cmpN);
 /* ============================================== */
@@ -158,7 +161,11 @@ function pixUpd(){const t=total();$("#pixV").textContent=t>0?"Valor do Pix: "+br
 async function copyPixV(){const b=$("#copyPixV"),t=total();if(!(t>0)){pixUpd();return}const c=pixCode(t);
   try{await navigator.clipboard.writeText(c)}catch(e){const a=document.createElement("textarea");a.value=c;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove()}
   b.textContent="Copiado ✓ Cole no app do banco";setTimeout(()=>{b.textContent="Copiar Pix com o valor do pedido"},3000)}
-$("#copyPixV").onclick=copyPixV;
+const copiar=async t=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}};
+const mostraCod=c=>{let a=$("#pixCod");if(!a){a=document.createElement("textarea");a.id="pixCod";a.readOnly=true;a.setAttribute("aria-label","Código Pix copia e cola");a.style.cssText="margin-top:8px;font-size:13px;min-height:96px";const sel=()=>{a.focus();a.select();try{a.setSelectionRange(0,a.value.length)}catch(x){}};a.addEventListener("focus",sel);a.addEventListener("click",sel);$("#pixV").after(a)}a.value=c};
+async function copyPixV2(){const b=$("#copyPixV"),t=total();if(!(t>0)){pixUpd();return}const c=pixCode(t);mostraCod(c);const ok=await copiar(c);b.textContent=ok?"Copiado ✓ Cole no app do banco":"Não copiou? Toque no código abaixo e copie";setTimeout(()=>{b.textContent="Copiar Pix com o valor do pedido"},4000)}
+async function copyPix2(){const b=$("#copyPix"),ok=await copiar(PIX);b.textContent=ok?"Chave copiada ✓":"Chave: "+PIX;setTimeout(()=>{b.textContent="Copiar chave Pix"},3500)}
+$("#copyPixV").onclick=copyPixV2;$("#copyPix").onclick=copyPix2;
 
 try{const c=JSON.parse(localStorage.getItem("padeiro_cliente")||"null");if(c){$("#nome").value=c.nome||"";$("#end").value=c.end||"";if(c.bairro)$("#bairro").value=c.bairro;if(c.tipo){const r=document.querySelector('input[name="tipo"][value="'+c.tipo+'"]');if(r)r.checked=true}}}catch(e){}
 $("#nome").addEventListener("input",e=>{const t=e.target,a=t.selectionStart,b=t.selectionEnd,u=t.value.toUpperCase();if(u!==t.value){t.value=u;try{t.setSelectionRange(a,b)}catch(x){}}});$("#nome").value=$("#nome").value.toUpperCase();
